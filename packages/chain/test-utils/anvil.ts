@@ -81,13 +81,19 @@ export interface LocalChain {
   stop: () => void;
 }
 
-export async function startLocalChain(opts: { handles?: string[] } = {}): Promise<LocalChain> {
+export async function startLocalChain(
+  opts: { handles?: string[]; timestamp?: number } = {},
+): Promise<LocalChain> {
   const bin = anvilBinary();
   if (!bin) throw new Error("anvil not found: install Foundry");
   const port = 20_000 + Math.floor(Math.random() * 20_000);
-  const proc: ChildProcess = spawn(bin, ["--port", String(port), "--silent", "--timestamp", "1800000000"], {
-    stdio: "ignore",
-  });
+  const proc: ChildProcess = spawn(
+    bin,
+    ["--port", String(port), "--silent", "--timestamp", String(opts.timestamp ?? 1800000000)],
+    {
+      stdio: "ignore",
+    },
+  );
   const url = `http://127.0.0.1:${port}`;
   const chain = defineChain({
     id: 31337,

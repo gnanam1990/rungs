@@ -6,14 +6,19 @@ import { fillPrompt } from "@rungs/skill/render";
 import { useEffect, useState } from "react";
 import { KEEPER_URL, type Site, type Stats, api } from "../api";
 import { AddressField } from "../components/AddressField";
+import { RungExplorer } from "../components/CreditArt";
+import { Link } from "../components/ui";
 import { Notice, PromptBlock, ScrollRegion, Skeleton, StatTile } from "../components/ui";
 import { usdt } from "../format";
 import { S } from "../strings";
+import { useTheme } from "../theme";
 
 const PROMPTS: Record<string, string> = { open: openTmpl, draw: drawTmpl, repay: repayTmpl };
 const U = 10n ** 18n;
 
-export function Home({ site }: { site: Site | null }) {
+export function Home({ site, localChain }: { site: Site | null; localChain: boolean }) {
+  const theme = useTheme();
+  const sample = import.meta.env.VITE_SAMPLE_HOLDER;
   const [stats, setStats] = useState<Stats | null>(null);
   const [failed, setFailed] = useState(false);
   const live = site?.mode !== "comingSoon";
@@ -27,14 +32,35 @@ export function Home({ site }: { site: Site | null }) {
   const n = stats?.excludingTeam;
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">
-          {S.home.h1a}
-          <br />
-          <span className="accent-text">{S.home.h1b}</span>
-        </h1>
-        <p>{S.home.sub}</p>
-        <AddressField />
+      <section className="hero theme-hero" aria-labelledby="hero-title">
+        <div className="hero-copy">
+          <h1 id="hero-title">
+            {theme === "passport" ? (
+              <>
+                Your ID.
+                <br />
+                Your limit.
+              </>
+            ) : (
+              <>
+                Credit, rung
+                <br />
+                by <span className="accent-text">rung.</span>
+              </>
+            )}
+          </h1>
+          <p>
+            Start with a 1 USDT line on your Agent ID. Qualifying repayments raise your base limit, one rung
+            at a time.
+          </p>
+          <AddressField />
+          {localChain && sample && (
+            <Link className="sample-link" to={`/line/${sample}`}>
+              Explore a sample credit line →
+            </Link>
+          )}
+        </div>
+        <RungExplorer />
       </section>
 
       {!live ? (

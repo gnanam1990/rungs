@@ -42,8 +42,8 @@ export function App() {
   let body: React.ReactNode;
   if (!site) body = <Skeleton width="60%" />;
   else if (site.blocked) body = <Notice kind="info">{site.reason ?? S.blocked}</Notice>;
-  else if (route.name === "home") body = <Home site={site} />;
-  else if (route.name === "line") body = <Line address={route.address} />;
+  else if (route.name === "home") body = <Home site={site} localChain={cfg?.chainId === 31337} />;
+  else if (route.name === "line") body = <Line address={route.address} localChain={cfg?.chainId === 31337} />;
   else if (route.name === "ladder") body = <LadderPage />;
   else if (route.name === "vouch") body = <VouchPage />;
   else if (route.name === "open") body = <OpenPage />;
@@ -51,7 +51,7 @@ export function App() {
   else body = <Notice kind="info">{S.notFound}</Notice>;
 
   return (
-    <Layout route={route} site={site} pool={cfg?.pool ?? null}>
+    <Layout localChain={cfg?.chainId === 31337} route={route} site={site} pool={cfg?.pool ?? null}>
       {body}
     </Layout>
   );

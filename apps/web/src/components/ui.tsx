@@ -3,10 +3,11 @@ import { type ReactNode, useEffect, useState } from "react";
 import { when, whenUtc } from "../format";
 import { onLinkClick } from "../router";
 import { S } from "../strings";
+import { themedPath } from "../theme";
 
 export function Link({ to, children, className }: { to: string; children: ReactNode; className?: string }) {
   return (
-    <a href={to} onClick={onLinkClick} className={className}>
+    <a href={themedPath(to)} onClick={onLinkClick} className={className}>
       {children}
     </a>
   );
@@ -46,7 +47,7 @@ export function Skeleton({ width = "100%" }: { width?: string }) {
 
 export function StatTile({ value, label, to }: { value: string; label: string; to: string }) {
   return (
-    <a className="card stat" href={to} onClick={onLinkClick}>
+    <a className="card stat" href={themedPath(to)} onClick={onLinkClick}>
       <span className="num">{value}</span>
       <span className="muted">{label}</span>
     </a>
