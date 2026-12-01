@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { EXPLORER, REPO_URL, type Site } from "../api";
 import { type Route, onLinkClick } from "../router";
 import { S } from "../strings";
+import { ThemeSwitch, themedPath } from "../theme";
 import { AddressField } from "./AddressField";
 import { Wordmark } from "./Ladder";
 import { RiskNotice } from "./ui";
@@ -17,11 +18,13 @@ export function Layout({
   route,
   site,
   pool,
+  localChain,
   children,
 }: {
   route: Route;
   site: Site | null;
   pool: string | null;
+  localChain: boolean;
   children: ReactNode;
 }) {
   return (
@@ -31,7 +34,7 @@ export function Layout({
       </a>
       <header className="header">
         <div className="wrap">
-          <a className="brand" href="/" onClick={onLinkClick} aria-label="Rungs home">
+          <a className="brand" href={themedPath("/")} onClick={onLinkClick} aria-label="Rungs home">
             <Wordmark />
             <span>{S.product}</span>
           </a>
@@ -39,7 +42,7 @@ export function Layout({
             {NAV.map(([name, href, label]) => (
               <a
                 key={href}
-                href={href}
+                href={themedPath(href)}
                 onClick={onLinkClick}
                 aria-current={route.name === name ? "page" : undefined}
               >
@@ -47,7 +50,7 @@ export function Layout({
               </a>
             ))}
           </nav>
-          {route.name !== "home" && <AddressField compact />}
+          <ThemeSwitch />
         </div>
       </header>
       {site?.mode === "paused" && (
@@ -56,7 +59,13 @@ export function Layout({
           <div className="wrap">{site.notice ?? S.paused}</div>
         </div>
       )}
-      <main id="main" className="wrap" tabIndex={-1}>
+      <main id="main" data-route={route.name} className="wrap" tabIndex={-1}>
+        <div className="page-tools">
+          <span className="network-label">
+            {localChain ? "Local test chain" : "BNB Chain"} <span>/ Agent ID</span>
+          </span>
+          {route.name !== "home" && <AddressField compact />}
+        </div>
         {children}
       </main>
       <footer className="footer">
@@ -66,7 +75,9 @@ export function Layout({
           <div className="footer-links">
             <span>
               {S.footer.contract}:{" "}
-              {pool ? (
+              {pool && localChain ? (
+                <span className="mono break">{pool}</span>
+              ) : pool ? (
                 <a
                   className="mono break"
                   href={`${EXPLORER}/address/${pool}#code`}

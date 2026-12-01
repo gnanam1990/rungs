@@ -1,3 +1,4 @@
+import { themedPath } from "./theme";
 // A tiny history router: six routes, no dependency.
 
 import { useEffect, useState } from "react";
@@ -24,7 +25,7 @@ export function parse(pathname: string): Route {
 }
 
 export function navigate(to: string): void {
-  window.history.pushState(null, "", to);
+  window.history.pushState(null, "", themedPath(to));
   window.dispatchEvent(new PopStateEvent("popstate"));
   window.scrollTo(0, 0);
 }

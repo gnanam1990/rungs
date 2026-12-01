@@ -1,3 +1,4 @@
+import { RungExplorer } from "../components/CreditArt";
 // The rules, vouching, open books and agent pages.
 
 import { isAddress } from "@rungs/chain";
@@ -16,8 +17,12 @@ export function LadderPage() {
       <section className="stack" aria-labelledby="t">
         <h1 id="t">{S.ladder.title}</h1>
         <p className="muted">{S.ladder.intro}</p>
-        <div className="card">
-          <Ladder level={null} />
+        <div className="ladder-desk">
+          <RungExplorer />
+          <div className="card stack">
+            <h2>Base limits</h2>
+            <Ladder level={null} />
+          </div>
         </div>
       </section>
       <section className="stack" aria-labelledby="o">
@@ -59,6 +64,7 @@ export function VouchPage() {
   return (
     <>
       <section className="stack" aria-labelledby="t">
+        <span className="work-label">Stake behind a holder</span>
         <h1 id="t">{S.vouch.title}</h1>
         <p className="muted">{S.vouch.intro}</p>
       </section>
@@ -178,7 +184,9 @@ export function OpenPage() {
       .catch(() => setFailed(true));
   }, []);
   const addr = (a: string | null | undefined, label: string) =>
-    a ? (
+    a && cfg?.chainId === 31337 ? (
+      <span className="mono break">{a}</span>
+    ) : a ? (
       <a className="mono break" href={`${EXPLORER}/address/${a}#code`} target="_blank" rel="noreferrer">
         {a}
       </a>
@@ -188,6 +196,7 @@ export function OpenPage() {
   return (
     <>
       <section className="stack" aria-labelledby="t">
+        <span className="work-label">Public ledger</span>
         <h1 id="t">{S.open.title}</h1>
         <p className="muted">{S.open.howCounted}</p>
         {failed && <Notice kind="error">{S.line.apiDown}</Notice>}
@@ -369,6 +378,7 @@ export function AgentsPage() {
   return (
     <>
       <section className="stack" aria-labelledby="t">
+        <span className="work-label">Integration guide</span>
         <h1 id="t">{S.agents.title}</h1>
         <Notice kind="info">{S.agents.never}</Notice>
       </section>

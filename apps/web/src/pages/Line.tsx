@@ -2,6 +2,7 @@ import { isAddress } from "@rungs/chain";
 import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ApiError, EXPLORER, type LineResponse, api, store } from "../api";
+import { CreditArt } from "../components/CreditArt";
 import { Ladder } from "../components/Ladder";
 import { NextStepCard } from "../components/NextStepCard";
 import { Link, Notice, Skeleton, Time } from "../components/ui";
@@ -14,7 +15,7 @@ type State =
   | { kind: "down" }
   | { kind: "undeployed" };
 
-export function Line({ address }: { address: string }) {
+export function Line({ address, localChain }: { address: string; localChain: boolean }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const valid = isAddress(address);
   useEffect(() => {
@@ -53,13 +54,19 @@ export function Line({ address }: { address: string }) {
   const st = l.standing;
   return (
     <>
-      <section className="line-head" aria-label="Holder">
-        {/* the handle is user-chosen text: rendered as a text node, never as HTML */}
-        <h1 data-testid="handle">{l.handle ? `${l.handle}.ai` : short(l.address)}</h1>
-        <span className="mono muted small break">{l.address}</span>
-        <a className="small" href={`${EXPLORER}/address/${l.address}`} target="_blank" rel="noreferrer">
-          BscScan <ExternalLink size={12} aria-hidden="true" />
-        </a>
+      <section className="holder-intro" aria-label="Holder">
+        <div className="line-head">
+          <span className="work-label">Credit record</span>
+          {/* the handle is user-chosen text: rendered as a text node, never as HTML */}
+          <h1 data-testid="handle">{l.handle ? `${l.handle}.ai` : short(l.address)}</h1>
+          <span className="mono muted small break">{l.address}</span>
+          {!localChain && (
+            <a className="small" href={`${EXPLORER}/address/${l.address}`} target="_blank" rel="noreferrer">
+              BscScan <ExternalLink size={12} aria-hidden="true" />
+            </a>
+          )}
+        </div>
+        {st && <CreditArt level={st.level} holder={l.handle ? `${l.handle}.ai` : short(l.address)} />}
       </section>
 
       {/* both rows of cards share one 16px rhythm, the same gap as between cards in a row */}
@@ -130,9 +137,18 @@ export function Line({ address }: { address: string }) {
                       <span>{h.text}</span>
                       <span className="small muted">
                         <Time unix={h.time} /> ·{" "}
-                        <a href={`${EXPLORER}/tx/${h.tx}`} target="_blank" rel="noreferrer" className="mono">
-                          {short(h.tx)}
-                        </a>
+                        {localChain ? (
+                          <span className="mono">{short(h.tx)}</span>
+                        ) : (
+                          <a
+                            href={`${EXPLORER}/tx/${h.tx}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mono"
+                          >
+                            {short(h.tx)}
+                          </a>
+                        )}
                       </span>
                     </li>
                   ))}

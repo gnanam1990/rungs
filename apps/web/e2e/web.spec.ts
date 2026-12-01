@@ -165,8 +165,24 @@ test("T-W06 a handle with markup renders as text", async ({ page }) => {
     "<img src=x onerror=window.__pwned=1><script>window.__pwned=2</script>.ai",
   );
   expect(await page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned)).toBeUndefined();
-  expect(await page.locator("main img").count()).toBe(0);
+  await expect(page.locator('main img[src="x"], main [onerror], main script')).toHaveCount(0);
 });
+
+for (const theme of ["passport", "vault"] as const) {
+  test(`${theme} preserves its rung selection and route when switching themes`, async ({ page }) => {
+    await mockApi(page);
+    await page.goto(`/?theme=${theme}`);
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Ladder" }).click();
+    await expect(page).toHaveURL(new RegExp(`/ladder\\?theme=${theme}$`));
+    await page.getByRole("button", { name: "Rung 5, 35 USDT", exact: true }).click();
+    const next = theme === "passport" ? "Vault" : "Passport";
+    await page.getByRole("button", { name: next, exact: true }).click();
+    await expect(page.locator(".example-total")).toContainText("35.35 USDT");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", next.toLowerCase());
+    await expect(page.getByRole("heading", { name: "The ladder", exact: true })).toBeVisible();
+  });
+}
 
 test.describe("T-W07 accessibility", () => {
   for (const path of [...ROUTES, `/line/${ADDR.open}`, `/line/${ADDR.late}`, `/line/${ADDR.noLine}`]) {

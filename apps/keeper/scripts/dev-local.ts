@@ -11,7 +11,11 @@ import { type ChainReader, Indexer } from "../src/indexer";
 import { createApp } from "../src/server";
 
 const U = 10n ** 18n;
-const c = await startLocalChain({ handles: ["dewi", "arun", "mira", "kofi"] });
+// The seed advances three days. Finish near wall time so the UI's loan countdown is accurate.
+const c = await startLocalChain({
+  handles: ["dewi", "arun", "mira", "kofi"],
+  timestamp: Math.floor(Date.now() / 1000) - 3 * 86_400,
+});
 const [dewi, arun, mira, kofi] = c.holders as [`0x${string}`, `0x${string}`, `0x${string}`, `0x${string}`];
 
 const repay = async (who: `0x${string}`) => {
@@ -61,7 +65,7 @@ await ix.cycle();
 setInterval(() => ix.cycle().catch((e) => console.error(e)), 3_000);
 
 const app = createApp({ db, client: c.client, config });
-serve({ fetch: app.fetch, port: config.port });
+serve({ fetch: app.fetch, hostname: "127.0.0.1", port: config.port });
 console.log(
   JSON.stringify(
     {
